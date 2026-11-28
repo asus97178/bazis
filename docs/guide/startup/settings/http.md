@@ -27,24 +27,24 @@ BAZIS_HTTP__PORT=3100 bunx bazis dev
 
 ## Опции `http`
 
-| Опция | По умолчанию | Что задаёт |
-| --- | --- | --- |
-| `port` | Из переменной `BAZIS_HTTP__PORT`, иначе `3000` | Порт прямо в коде: `port: 8080`. Если указан, переменная `BAZIS_HTTP__PORT` больше не действует, и сменить порт на сервере без правки кода нельзя. Поэтому порт обычно задают переменной (см. [Порт и адрес](#порт-и-адрес)), а в коде пишут только `port: 0` — «любой свободный порт», например для тестов |
-| `hostname` | Из переменной `BAZIS_HTTP__HOST` | Адрес прямо в коде: `hostname: "127.0.0.1"`. Если указан, переменная `BAZIS_HTTP__HOST` больше не действует. Обычно адрес задают переменной |
-| `prefix` | — | Общий префикс маршрутов: `prefix: "api"` → `/api/tasks` |
-| `health` | Выключено | `true` — маршрут `GET /health` |
-| `docs` | Вне production | Документация API: `/docs` и `/docs/openapi.json`; `false` — выключить, `true` — включить и в production |
-| `middleware` | — | Глобальные [middleware](../../module/controllers/middleware.md) |
-| `accessLog` | Выключено | Журнал запросов |
-| `cors` | Выключено | [CORS](../../module/controllers/middleware.md#cors-и-журнал-запросов) |
-| `securityHeaders` | Включены | Заголовки безопасности; `false` — выключить |
-| `maxBodyBytes` | 1 МиБ | Предел размера тела запроса; больше — `413` |
-| `exposeErrorDetails` | Вне production | Текст и стек ошибки в ответе `500` — см. [Обработку ошибок](../../module/controllers/errors.md) |
-| `errorHandler` | — | Уведомления о неожиданных ошибках, своя запись в журнал, `status` — коды для своих ошибок |
-| `authorize` | — | Проверки для всех маршрутов — [закрыто по умолчанию](../../module/controllers/authorization.md#закрыто-по-умолчанию) |
-| `versioning` | Версия в пути | [Версионирование API](../../module/controllers/versioning.md) |
-| `idleTimeoutSeconds` | 10 (Bun) | Простой соединения клиента |
-| `trustedProxies` | — | Прокси, которым можно верить в `X-Forwarded-For`, например `["127.0.0.1"]` для nginx |
+| Опция | По умолчанию | Что задаёт | Пример |
+| --- | --- | --- | --- |
+| `port` | Из переменной `BAZIS_HTTP__PORT`, иначе `3000` | Порт прямо в коде. Если указан, переменная `BAZIS_HTTP__PORT` больше не действует, и сменить порт на сервере без правки кода нельзя. Поэтому обычно порт задают переменной (см. [Порт и адрес](#порт-и-адрес)), а в коде пишут только `0` — «любой свободный порт» для тестов | `port: 0` |
+| `hostname` | Из переменной `BAZIS_HTTP__HOST` | Адрес прямо в коде. Если указан, переменная `BAZIS_HTTP__HOST` больше не действует. Обычно адрес задают переменной | `hostname: "127.0.0.1"` |
+| `prefix` | — | Общий префикс всех маршрутов: `/tasks` становится `/api/tasks` | `prefix: "api"` |
+| `health` | Выключено | Маршрут `GET /health` для Docker и Kubernetes; можно сменить путь | `health: true`, `health: { path: "/healthz" }` |
+| `docs` | Вне production | Документация API: `/docs` и `/docs/openapi.json`. `true` — включить и в production, `false` — выключить везде | `docs: true`, `docs: { title: "Задачи API" }` |
+| `middleware` | — | Свои [middleware](../../module/controllers/middleware.md) для всех маршрутов | `middleware: [requestTimer]` |
+| `accessLog` | Выключено | Журнал запросов: метод, путь, статус, время | `accessLog: true` |
+| `cors` | Выключено | Какие сайты могут обращаться к API из браузера — [CORS](../../module/controllers/middleware.md#cors-и-журнал-запросов) | `cors: { origin: "https://app.example.com" }` |
+| `securityHeaders` | Включены | Заголовки безопасности в каждом ответе. Можно донастроить или выключить | `securityHeaders: { hsts: true }`, `securityHeaders: false` |
+| `maxBodyBytes` | 1 МиБ | Наибольший размер тела запроса; больше — ответ `413` | `maxBodyBytes: 10 * 1024 * 1024` |
+| `exposeErrorDetails` | Вне production | Показывать текст и стек ошибки в ответе `500` — см. [Обработку ошибок](../../module/controllers/errors.md) | `exposeErrorDetails: false` |
+| `errorHandler` | — | Что делать с неожиданной ошибкой: отправить в трекер, записать в журнал по-своему, выбрать код ответа | `errorHandler: { onUnexpectedError: (ctx, error) => tracker.capture(error) }` |
+| `authorize` | — | Проверки для всех маршрутов — [закрыто по умолчанию](../../module/controllers/authorization.md#закрыто-по-умолчанию) | `authorize: signedIn` |
+| `versioning` | Версия в пути: `/v1/...` | Откуда брать версию API: путь, параметр запроса или заголовок — [Версионирование API](../../module/controllers/versioning.md) | `versioning: { source: "header" }` |
+| `idleTimeoutSeconds` | 10 (Bun) | Через сколько секунд простоя закрыть соединение клиента, от 0 до 255 | `idleTimeoutSeconds: 60` |
+| `trustedProxies` | — | Прокси, которым можно верить в `X-Forwarded-For`, чтобы видеть настоящий адрес клиента | `trustedProxies: ["127.0.0.1", "10.0.0.0/8"]` |
 
 ## Примеры
 
